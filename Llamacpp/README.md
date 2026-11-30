@@ -27,7 +27,7 @@ Set up a Linux environment, a C/C++ compiler and CMake. Build v0.6.0, download a
 
 # llama.cpp Challenge
 
-**In short:** You will have three tests to run across your clusters.<br>
+You will have three tests to run across your clusters.<br>
 Tests 1 and 2: make one model as fast as possible on one node without losing quality.<br>
 Test 3: serve a vision model across your whole cluster as fast as possible.
 
@@ -38,8 +38,7 @@ Test 3: serve a vision model across your whole cluster as fast as possible.
 | Test 3 | llama-server | Whole cluster | Not allowed | 50% |
 
 - **llama.cpp:** release `v0.6.0` (commit `d812350`). No source code changes in any test. Build flags are free, but you may not inject code (`-include`, `-imacros`, `-W`,`--wrap`, `LD_PRELOAD`).
-- **Files:** all models, the evaluation text and the Test 3 dataset are provided on local storage on the day.<br>
-  Download the models beforehand for your own preparation.
+- **Files:** all models, the evaluation text and the Test 3 dataset are provided on local storage on the day. Download the models beforehand for your own preparation.
 - **Scoring scripts** go live on the day.
 
 ---
