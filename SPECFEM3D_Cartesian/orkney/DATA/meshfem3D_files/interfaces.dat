@@ -1,0 +1,25 @@
+# number of interfaces
+ 5
+#
+# interface 1: 38 km depth (Moho)
+ .false. 2 2 26.0d0 -27.6d0 1.6d0 1.5d0
+ flat1.dat
+# interface 2: 30 km depth
+ .false. 2 2 26.0d0 -27.6d0 1.6d0 1.5d0
+ flat2.dat
+# interface 3: 20 km depth
+ .false. 2 2 26.0d0 -27.6d0 1.6d0 1.5d0
+ flat3.dat
+# interface 4: 3 km depth
+ .false. 2 2 26.0d0 -27.6d0 1.6d0 1.5d0
+ flat4.dat
+# interface 5: surface
+ .false. 2 2 26.0d0 -27.6d0 1.6d0 1.5d0
+ flat5.dat
+#
+# vertical elements per layer, bottom to top
+ 5
+ 6
+ 8
+ 14
+ 5
