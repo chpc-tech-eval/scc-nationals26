@@ -41,7 +41,7 @@ Good Luck!
 | WRF        | 10% |     |
 | Llama.cpp  | 10% |     |
 | MATLAB     | 10% |     |
-| ExaHype    | 10% |     |
+| ExaHype    | 10% | <ul><li>Benchmark 1 *[3%]*</li><li>Benchmark 2 *[5%]*</li><li>Toolchain documentation *[2%]*</li></ul> |
 
 # Instructions for Mentors
 
