@@ -35,13 +35,13 @@ Good Luck!
 
 | Application  | Weight | Breakdown                                                                                                                                               |
 |--------------|--------|---------------------------------------------------------------------------------------------------------------------------------------------------------|
-| HPL, HPCG & IO500  | 20%    | <ul><li>HPL *[7%]* <li>HPCG *[7%]* <li>IO500 *[6%]*|
-| SPECFEM3D  |    |     |
-| ECSim      |    |     |
-| WRF        |    |     |
-| Llama.cpp  |    |     |
-| MATLAB     |    |     |
-| ExaHype    |    |     |
+| HPL, HPCG & IO500  | 20%    | <ul><li>HPL *[7%]* <li>HPCG *[7%]* <li>IO500 *[6%]* *[(Details)](./IO500/README.md#scoring)*|
+| SPECFEM3D  | 10% |     |
+| ECSim      | 10% |     |
+| WRF        | 10% |     |
+| Llama.cpp  | 10% |     |
+| MATLAB     | 10% |     |
+| ExaHype    | 10% |     |
 
 # Instructions for Mentors
 
