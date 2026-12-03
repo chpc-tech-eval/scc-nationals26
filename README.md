@@ -37,11 +37,11 @@ Good Luck!
 |--------------|--------|---------------------------------------------------------------------------------------------------------------------------------------------------------|
 | HPL, HPCG & IO500  | 20%    | <ul><li>HPL *[7%]* <li>HPCG *[7%]* <li>IO500 *[6%]*|
 | SPECFEM3D  | 10%    | <ul><li>Baseline run *[2%]*</li><li>Visualisation *[4%]*</li><li>Heavy run *[4%]*</li></ul> |
-| ECSim      |    |     |
-| WRF        |    |     |
-| Llama.cpp  |    |     |
-| MATLAB     |    |     |
-| ExaHype    |    |     |
+| ECSim      | 10% |     |
+| WRF        | 10% |     |
+| Llama.cpp  | 10% |     |
+| MATLAB     | 10% |     |
+| ExaHype    | 10% |     |
 
 # Instructions for Mentors
 
