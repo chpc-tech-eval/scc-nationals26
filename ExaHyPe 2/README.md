@@ -10,7 +10,7 @@ and ADER-DG solvers while gauging computational resource utilization.
 
 ## Installation
 
-Follow the general installation instructions.
+The steps below cover the basics. For more detail, it is recommended to also read the [general installation instructions](https://hpcsoftware.pages.gitlab.lrz.de/Peano/de/dd9/page_installation_home.html).
 
 ## System Requirements
 
@@ -208,7 +208,7 @@ python3 -m tarch.plotter.api.render solution.peano-patch-file \
 ```
 ParaView will be used for visualizing the wave propagation from the
 `.pvd` collection. To produce a video of the simulation, use ParaView's
-animation export (File → Save Animation) and save it as an MP4 video. You can either build a headless ParaView build on your cluster and then start a pyserver or make use of ParaView on your local laptop.
+animation export (File → Save Animation) and save it as an MP4 video. You can either build a headless ParaView on your cluster and then start a pyserver or make use of ParaView on your local laptop.
 
 
 ## Submission
