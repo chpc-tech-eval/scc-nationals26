@@ -56,7 +56,7 @@ make -j
 
 ECsim-X reads one input file (inputfile.inp) that describes the simulation: the box, the grid, the time step, the particles, and how the MPI ranks are laid out.
 
-1. Create the output folder in the directory you run from ad where output files will be produced:
+1. Create the output folder with a data subfolder — output files are written to data/ relative to where you run
 ```bash
 pwd
 cd ECsim-X/inputfiles/
