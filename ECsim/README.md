@@ -48,7 +48,7 @@ git clone --branch CPU https://github.com/implicitPICcommunity/ECsim-X.git
 cd ECsim-X
 mkdir build
 cd build
-cmake -DIPIC_PETSC_SOLVER=ON -DIPIC_H5HUT_OUTPUT=ON -DH5HUT_HOME=${H5HUT_HOME} .. # use these specifically if you all using H5hut and PETSc
+cmake -DIPIC_PETSC_SOLVER=ON -DIPIC_H5HUT_OUTPUT=ON -DH5HUT_HOME=${H5HUT_HOME} .. # use these flags specifically if you are using H5hut and PETSc
 make -j
 ```
 
