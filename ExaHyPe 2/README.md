@@ -223,6 +223,6 @@ Benchmark 1 and Benchmark 2.
 * Documentation of your slurm script or mpirun command, the toolchain you used, including all the
 versions as well(compiler, build system, MPI, Python and any relevant
 packages) and the flags required to make the build work.
-* Bonus points will be awarded for a scaling plot for benchmark 1 & 2 produced with the shipped postprocessing tools (`python/exahype2/postprocessing/plot-scaling.py`).
+* Bonus points will be awarded for a scaling plot for Benchmarks 1 and 2, produced with the shipped postprocessing tools (`python/exahype2/postprocessing/plot-scaling.py`).
 
 Points will be deducted for any missing submission details.
