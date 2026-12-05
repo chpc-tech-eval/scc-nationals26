@@ -161,7 +161,7 @@ Validity criteria:
 - Must use `io500-isc26_v2`
 - No IO500 source modifications
 - Runs must occur on two or more nodes to a network-consistent storage.
-- Only configuration fields labeled "EDIT ME" may be modified
+- Only configuration fields labeled "EDIT ME" may be modified.
 - Must otherwise follows the "Ground Rules" listed above
 
 Invalid submissions may receive partial or zero credit.
