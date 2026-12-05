@@ -208,7 +208,7 @@ python3 -m tarch.plotter.api.render solution.peano-patch-file \
 ```
 ParaView will be used for visualizing the wave propagation from the
 `.pvd` collection. To produce a video of the simulation, use ParaView's
-animation export (File → Save Animation) and save it as an MP4 video. You can either build a headless ParaView on your cluster and then start a pyserver or make use of ParaView on your local laptop.
+animation export (File → Save Animation) and save it as an MP4 video. You can either build a headless ParaView on your cluster and then start a pvserver or make use of ParaView on your local laptop.
 
 
 ## Submission
