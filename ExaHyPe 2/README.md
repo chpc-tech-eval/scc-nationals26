@@ -183,7 +183,7 @@ export OMP_PLACES=cores
 
 mpirun -np $SLURM_NTASKS ./Acoustic.Release
 ```
-Add any other flags you think are necessary in your slurm script.
+Add any other flags you deem necessary in your SLURM script.
 Submit with `sbatch run.sh` and monitor with `squeue`.
 
 Repeat the benchmark with different rank/thread configurations to study
