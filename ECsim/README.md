@@ -111,7 +111,7 @@ Plasma simulations are a good stress test for a cluster: every time step mixes h
 
 ### Results Table
 
-Use this table to log results for all input cases and use as a template for submission of you final results in a .md file.
+Use this table to log results for all input cases and and as the template for submitting your final results in a .md file.
 
 | MPI Processes (Ranks) | XLEN | YLEN | ZLEN | Runtime (seconds) | Speedup | Parallel Efficiency (%) |
 |:---:|:---:|:---:|:---:|:---:|:---:|:---:|
