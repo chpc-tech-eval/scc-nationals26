@@ -158,7 +158,7 @@ ninja
 
 ### Configure SSH X11 Forwarding (if running remotely)
 
-* Install `xorg-server` and `xorg-xauth`, and
+* Install `xorg-server` and `xorg-xauth`.
 * Ensure your SSH server is configured for `X11Forwarding`.
 
 Start ParaView by executing its binary:
