@@ -32,7 +32,7 @@ Both cases simulate weather over the continental United States. Each one is run 
  
 ## 1. Tested configuration
  
-WRF had been built and with the versions below. You may use others, but if something breaks, this is the combination known to work.
+WRF has been built and tested with the versions below. You may use others, but if something breaks, this is the combination known to work.
  
 | Component | Version |
 |---|---|
