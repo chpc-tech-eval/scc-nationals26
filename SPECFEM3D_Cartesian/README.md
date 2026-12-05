@@ -187,7 +187,7 @@ Generate an animation of the surface wave propagating over the georeferenced Ork
     | VILJ | `<x>` | `<y>` |
     | EPICENTRE (GCMT centroid) | `<x>` | `<y>` |
 
-5. **Record and present the animation:** Export the time-evolution animation as an `.mp4` file (`File` → `Save Animation`) and call one of the ISC members to view the live playback of your visualisation.
+5. **Record and present the animation:** Export the time-evolution animation as an `.mp4` file (`File` → `Save Animation`) and call one of the organisers to view the live playback of your visualisation.
 
     Look at this LA example of how your surface visualisation should look (from the [SPECFEM3D Graphics Documentation](https://specfem3d.readthedocs.io/en/latest/11_graphics/#movie-surface-and-shakemaps)):
 
