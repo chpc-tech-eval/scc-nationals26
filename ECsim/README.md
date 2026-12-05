@@ -88,7 +88,7 @@ time mpirun -n 4 --map-by core --bind-to core --report-bindings \
 
 # ECsim Challenge:
 
-Plasma simulations are a good stress test for a cluster: every time step mixes heavy particle computation, a large linear solve, constant message passing and periodic disk writes. In this challenge you will run two ECsim-X test cases on your own cluster, find out where the time goes, and tune your setup to make them run faster without changing the physics. You are judged on how well you measure, optimize, and problem solve bottlenecks.
+Plasma simulations are a good stress test for a cluster: every time step mixes heavy particle computation, a large linear solve, constant message passing and periodic disk writes. In this challenge you will run ECsim-X test cases on your own cluster, find out where the time goes, and tune your setup to make them run faster without changing the physics. You are judged on how well you measure, optimise and problem-solve bottlenecks.
 
 ### The three test cases:
 1. two_stream.inp 
