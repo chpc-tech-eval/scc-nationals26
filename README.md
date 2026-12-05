@@ -36,12 +36,12 @@ Good Luck!
 | Application  | Weight | Breakdown                                                                                                                                               |
 |--------------|--------|---------------------------------------------------------------------------------------------------------------------------------------------------------|
 | HPL, HPCG & IO500  | 20%    | <ul><li>HPL *[7%]* <li>HPCG *[7%]* <li>IO500 *[6%]*|
-| SPECFEM3D  |    |     |
-| ECSim      |    |     |
-| WRF        |    |     |
-| Llama.cpp  |    |     |
-| MATLAB     |    |     |
-| ExaHype    |    |     |
+| SPECFEM3D  | 10%    | <ul><li>Baseline run *[2%]*</li><li>Visualisation *[4%]*</li><li>Heavy run *[4%]*</li></ul> |
+| ECSim      | 10% |  <ul><li>Test Case 1 *[2%]*</li><li>Test Case 2 *[3%]*</li><li>Test Case 3 *[3%]*</li><li>Toolchain documentation *[2%]*</li></ul> |
+| WRF        | 10% |     |
+| Llama.cpp  | 10% |     |
+| MATLAB     | 10% |     |
+| ExaHype    | 10% | <ul><li>Benchmark 1 *[3%]*</li><li>Benchmark 2 *[5%]*</li><li>Toolchain documentation *[2%]*</li></ul> |
 
 # Instructions for Mentors
 
