@@ -218,7 +218,7 @@ Submit the following:
 * Your output log for your best result for both Benchmark 1 and Benchmark 2.
 * The tables with the results from the performance scaling (no less than
 5 configurations each).
-* From the visualisation, an MP4 video for both
+* From the visualisation, an MP4 file for both
 Benchmark 1 and Benchmark 2.
 * Documentation of your slurm script or mpirun command, the toolchain you used, including all the
 versions as well(compiler, build system, MPI, Python and any relevant
