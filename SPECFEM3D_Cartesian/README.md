@@ -193,7 +193,7 @@ Generate an animation of the surface wave propagating over the georeferenced Ork
 
     <p align="center"><img alt="Los Angeles SPECFEM3D Surface Wave Visualisation Example" src="./images/movie_surf_3.jpg" width="600" /></p>
 
-# Benchmark Optimization — Heavy Run 
+# Benchmark Optimisation — Heavy Run 
 
 Scale up the mesh resolution and tune the execution performance of your benchmark to minimise total solver runtime.
 
