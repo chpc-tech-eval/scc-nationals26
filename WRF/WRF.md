@@ -71,7 +71,7 @@ The build takes roughly 25 minutes. A good build produces `wrf.exe`, `real.exe`,
  
 ## 3. Check your build
  
-Before touching the benchmarks, prove the build works with a small idealized storm that needs no input data. WRF builds only one case per source tree (compiling a second case replaces the first one's executables), so do this in a separate copy:
+Before touching the benchmarks, prove the build works with a small idealised storm that needs no input data. WRF builds only one case per source tree (compiling a second case replaces the first one's executables), so do this in a separate copy:
  
 ```bash
 cd ..
