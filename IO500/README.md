@@ -82,8 +82,8 @@ storage clients!
 
 The `io500.sh` script must be used to run the benchmark and produce valid results. 
 
-It's a SLURM script, and you'll want to modify:
-- the SBATCH parameters
+It's a Slrum script (but you can run it without Slurm! Just run it like a normal shell script, e.g. `$ ./io500.sh`). You'll want to modify:
+- the SBATCH parameters (if you're running with Slurm)
 - the configuration ini path
 - the MPI runner and args
 - the setup procedure, if your I/O setup requires it.
