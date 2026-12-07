@@ -93,7 +93,7 @@ Plasma simulations are a good stress test for a cluster: every time step mixes h
 ### The three test cases:
 1. two_stream.inp 
 2. DoubleGEM.inp
-3. Coming soon...
+3. CFI.inp
 
 ## Rules
 - Use the same input, grid, particle count and number of steps for every run of a case when you change rank counts. Only `XLEN`, `YLEN`, `ZLEN` and `mpirun -np` may change, and the grid must still divide evenly across the ranks.
@@ -113,11 +113,10 @@ Plasma simulations are a good stress test for a cluster: every time step mixes h
 
 Use this table to log results for all input cases and and as the template for submitting your final results in a .md file.
 
-| MPI Processes (Ranks) | XLEN | YLEN | ZLEN | Runtime (seconds) | Speedup | Parallel Efficiency (%) |
+| MPI Processes | Initialization (s) | Moments Gathering (s) | Field Calculation (s) | Particle Mover (s) | Writing (s) | Total Runtime (s) |
 |:---:|:---:|:---:|:---:|:---:|:---:|:---:|
-| 1  |  |  |  |  | 1.00 | 100 |
-| 2  |  |  |  |  |  |  |
-|etc |  |  |  |  |  |  |
+| 1 core (1x1x1) | 0.193162 | 973.259 | 15.6447 | 65.1131 | 237.097 | 1292.54 |
+| 32 cores (2x8x8) |  |  |  |  |  |  |
 
 ## Submission requirements (**Documentation should be in ONE .md file**)
 
