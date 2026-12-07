@@ -34,7 +34,7 @@ Read these before you start. If something is not covered here, ask us before you
 ### Valid results
 
 - **HPL:** the run only counts if the residual check says `PASSED`. A fast run that fails the check scores zero.
-- **HPCG:** the run only counts if the output says the result is `VALID`. Minimum run time: 1800 s
+- **HPCG:** the run only counts if the output says the result is `VALID`. Minimum run time: 1800 s.
 - You can do as many runs as you want. Submit your **best valid run** for each build. Tell us which run it is.
 - Any run that crashes, hangs or fails validation is not a result. 
 

@@ -27,7 +27,7 @@ many disks or one team has an SSD and you don't, you can still win.
 ## Ground rules:
 - The [submissions rules for the IO500](https://io500.org/rules/submission) generally apply,
   unless overridden by [the SCC IO500 rules](https://io500.org/rules/scc-submission), unless
-  overridden by the following.
+  are in turn overridden by the following.
 - We'll be running the ISC26 V2 version of the IO500 benchmark.
 - The target filesystem must be backed by persistent physical storage on your own nodes (HDD, SATA SSD or NVMe).
   Memory-backed filesystems (`tmpfs`, ramdisks) are not allowed. Data must survive a reboot.
@@ -161,7 +161,7 @@ Validity criteria:
 - Must use `io500-isc26_v2`
 - No IO500 source modifications
 - Runs must occur on two or more nodes to a network-consistent storage.
-- Only configuration fields labeled "EDIT ME" may be modified
+- Only configuration fields labeled "EDIT ME" may be modified.
 - Must otherwise follows the "Ground Rules" listed above
 
 Invalid submissions may receive partial or zero credit.

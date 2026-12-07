@@ -48,7 +48,7 @@ git clone --branch CPU https://github.com/implicitPICcommunity/ECsim-X.git
 cd ECsim-X
 mkdir build
 cd build
-cmake -DIPIC_PETSC_SOLVER=ON -DIPIC_H5HUT_OUTPUT=ON -DH5HUT_HOME=${H5HUT_HOME} .. # use these specifically if you all using H5hut and PETSc
+cmake -DIPIC_PETSC_SOLVER=ON -DIPIC_H5HUT_OUTPUT=ON -DH5HUT_HOME=${H5HUT_HOME} .. # use these flags specifically if you are using H5hut and PETSc
 make -j
 ```
 
@@ -56,7 +56,7 @@ make -j
 
 ECsim-X reads one input file (inputfile.inp) that describes the simulation: the box, the grid, the time step, the particles, and how the MPI ranks are laid out.
 
-1. Create the output folder in the directory you run from ad where output files will be produced:
+1. Create the output folder with a data subfolder — output files are written to data/ relative to where you run
 ```bash
 pwd
 cd ECsim-X/inputfiles/
@@ -88,7 +88,7 @@ time mpirun -n 4 --map-by core --bind-to core --report-bindings \
 
 # ECsim Challenge:
 
-Plasma simulations are a good stress test for a cluster: every time step mixes heavy particle computation, a large linear solve, constant message passing and periodic disk writes. In this challenge you will run two ECsim-X test cases on your own cluster, find out where the time goes, and tune your setup to make them run faster without changing the physics. You are judged on how well you measure, optimize, and problem solve bottlenecks.
+Plasma simulations are a good stress test for a cluster: every time step mixes heavy particle computation, a large linear solve, constant message passing and periodic disk writes. In this challenge you will run ECsim-X test cases on your own cluster, find out where the time goes, and tune your setup to make them run faster without changing the physics. You are judged on how well you measure, optimise and problem-solve bottlenecks.
 
 ### The three test cases:
 1. two_stream.inp 
@@ -111,7 +111,7 @@ Plasma simulations are a good stress test for a cluster: every time step mixes h
 
 ### Results Table
 
-Use this table to log results for all input cases and use as a template for submission of you final results in a .md file.
+Use this table to log results for all input cases and and as the template for submitting your final results in a .md file.
 
 | MPI Processes (Ranks) | XLEN | YLEN | ZLEN | Runtime (seconds) | Speedup | Parallel Efficiency (%) |
 |:---:|:---:|:---:|:---:|:---:|:---:|:---:|

@@ -183,7 +183,7 @@ export OMP_PLACES=cores
 
 mpirun -np $SLURM_NTASKS ./Acoustic.Release
 ```
-Add any other flags you think are necessary in your slurm script.
+Add any other flags you deem necessary in your SLURM script.
 Submit with `sbatch run.sh` and monitor with `squeue`.
 
 Repeat the benchmark with different rank/thread configurations to study
@@ -208,7 +208,7 @@ python3 -m tarch.plotter.api.render solution.peano-patch-file \
 ```
 ParaView will be used for visualizing the wave propagation from the
 `.pvd` collection. To produce a video of the simulation, use ParaView's
-animation export (File → Save Animation) and save it as an MP4 video. You can either build a headless ParaView on your cluster and then start a pyserver or make use of ParaView on your local laptop.
+animation export (File → Save Animation) and save it as an MP4 video. You can either build a headless ParaView on your cluster and then start a pvserver or make use of ParaView on your local laptop.
 
 
 ## Submission
@@ -218,11 +218,11 @@ Submit the following:
 * Your output log for your best result for both Benchmark 1 and Benchmark 2.
 * The tables with the results from the performance scaling (no less than
 5 configurations each).
-* From the visualisation, an MP4 video for both
+* From the visualisation, an MP4 file for both
 Benchmark 1 and Benchmark 2.
 * Documentation of your slurm script or mpirun command, the toolchain you used, including all the
 versions as well(compiler, build system, MPI, Python and any relevant
 packages) and the flags required to make the build work.
-* Bonus points will be awarded for a scaling plot for benchmark 1 & 2 produced with the shipped postprocessing tools (`python/exahype2/postprocessing/plot-scaling.py`).
+* Bonus points will be awarded for a scaling plot for Benchmarks 1 and 2, produced with the shipped postprocessing tools (`python/exahype2/postprocessing/plot-scaling.py`).
 
 Points will be deducted for any missing submission details.
