@@ -115,7 +115,7 @@ Use this table to log results for all input cases and and as the template for su
 
 | MPI Processes | Initialization (s) | Moments Gathering (s) | Field Calculation (s) | Particle Mover (s) | Writing (s) | Total Runtime (s) |
 |:---:|:---:|:---:|:---:|:---:|:---:|:---:|
-| 1 core (1x1x1) | 0.193162 | 973.259 | 15.6447 | 65.1131 | 237.097 | 1292.54 |
+| 1 core (1x1x1) | 0.193162 | ...| ... | ... | ... | 1292.54 |
 | 32 cores (2x4x4) |  |  |  |  |  |  |
 
 ## Submission requirements (**Documentation should be in ONE .md file**)
@@ -133,7 +133,7 @@ OpenBLAS:
 ```
 
 2. The results tables for all cases.
-2. **The output files from your final runs of all 3 test cases**
+2. **The output logs from your final runs of all 3 test cases in a readable file type (e.g txt)**
 
 ### Calculations:
 
