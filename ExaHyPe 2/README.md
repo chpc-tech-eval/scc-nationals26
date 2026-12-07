@@ -187,7 +187,7 @@ At this commit the ExaGRyPE CCZ4 solver does not compile out of the box in `fd4-
 
 Symptoms include generator errors, wrongly referenced or missing symbols and parameters, duplicated declarations, and GPU-only code compiled into CPU builds. Diagnose these from the generator and compiler output and fix them yourselves.
 
-Teams that are still stuck can use `exagrype-build-fixes.zip`, a password-protected archive containing `exagrype-build-fixes.patch`. The password will be released on the **last day** of the competition. Once unlocked, apply the patch with:
+Teams that are still stuck on the last day can use `exagrype-build-fixes.patch`, a patch that will be released on the **last day** of the competition. Once available apply the patch with:
 
 ```bash
 unzip exagrype-build-fixes.zip
