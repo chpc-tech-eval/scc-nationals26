@@ -39,7 +39,7 @@ Good Luck!
 | SPECFEM3D  | 10%    | <ul><li>Baseline run *[2%]*</li><li>Visualisation *[4%]*</li><li>Heavy run *[4%]*</li></ul> |
 | ECSim      | 10% |  <ul><li>Test Case 1 *[2%]*</li><li>Test Case 2 *[3%]*</li><li>Test Case 3 *[3%]*</li><li>Toolchain documentation *[2%]*</li></ul> |
 | WRF        | 10% |  <ul> <li>Test Case 1 *[3%]*</li> <li>Test Case 2 *[3%]*</li> <li>Visualisation for Test Case 1 *[1%]*</li> <li>Visualisation for Test Case 2 [1%]*</li><li>Technical documentation *[2%]*</li> </ul>   |
-| Llama.cpp  | 10% |  <ul><li>Test Case 1 *[2%]*</li><li>Test Case 2 *[3%]*</li><li>Test Case 3 *[4%]*</li><li>Toolchain documentation *[1%]*</li></ul>   |
+| Llama.cpp  | 10% |  <ul><li>Test Case 1 *[2%]*</li><li>Test Case 2 *[3%]*</li><li>Test Case 3 *[4%]*</li><li>Technical documentation *[1%]*</li></ul>   |
 | MATLAB     | 10% |     |
 | ExaHype    | 10% | <ul><li>Benchmark 1 *[3%]*</li><li>Benchmark 2 *[5%]*</li><li>Toolchain documentation *[2%]*</li></ul> |
 
