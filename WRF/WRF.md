@@ -65,7 +65,7 @@ WRF has been built and tested with the versions below. You may use others like d
 | WRF            | v4.7.1 (use this tag, not `master` or v4.8.0) |
 | GCC / gfortran | 15.2                                            |
 | Open MPI       | 4.1.8                                           |
-| HDF5           | 1.14.6 (serial)                                 |
+| HDF5           | 1.14.6                                          |
 | NetCDF-C       | 4.9.3                                           |
 | NetCDF-Fortran | 4.6.2                                           |
 
@@ -77,8 +77,8 @@ Also needed: `make`, `m4`, `csh` (from `tcsh`), `perl`, and the zlib development
  
 **Libraries.** Build these in this order, all with the same compiler, into one install prefix:
  
-1. zlib (only if your system does not already provide it)
-2. HDF5 (serial)
+1. zlib 
+2. HDF5 
 3. NetCDF-Fortran
 4. NetCDF-C
  
