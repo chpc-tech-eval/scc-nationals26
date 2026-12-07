@@ -116,7 +116,7 @@ Use this table to log results for all input cases and and as the template for su
 | MPI Processes | Initialization (s) | Moments Gathering (s) | Field Calculation (s) | Particle Mover (s) | Writing (s) | Total Runtime (s) |
 |:---:|:---:|:---:|:---:|:---:|:---:|:---:|
 | 1 core (1x1x1) | 0.193162 | 973.259 | 15.6447 | 65.1131 | 237.097 | 1292.54 |
-| 32 cores (2x8x8) |  |  |  |  |  |  |
+| 32 cores (2x4x4) |  |  |  |  |  |  |
 
 ## Submission requirements (**Documentation should be in ONE .md file**)
 
