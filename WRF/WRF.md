@@ -1,8 +1,20 @@
 # WRF
 
+<p align="center">
+  <a href="https://www.mmm.ucar.edu/models/wrf">
+    <img src="images/ncar-mmm-logo.png" alt="NCAR Mesoscale and Microscale Meteorology Laboratory" width="440">
+  </a>
+</p>
+
 WRF (the Weather Research and Forecasting model) is an open-source weather simulation code. It is used to forecast things like storms, rainfall, wind and temperature, and it is run by universities, national weather services and researchers all over the world. It is written mostly in Fortran, with some C for I/O and build tooling, and has been developed for decades, led by NCAR in the United States.
 
 The simulation splits the atmosphere into a 3D grid of boxes and steps forward in time, updating the wind, temperature, pressure and moisture in every box. It does this again, thousands of times. That is a lot of data moving through the CPU. Performance depends on how well your system uses memory bandwidth, how the grid is split across cores and nodes, and how well the nodes talk to each other. WRF runs on multi-core processors and clusters using MPI, OpenMP, or both at once (WRF calls these `dmpar`, `smpar` and `dm+sm`).
+
+<p align="center">
+  <img src="images/storm-track.png" alt="Map of a storm's track across the North Atlantic, with pressure contours and shaded precipitation" width="620">
+  <br>
+  <em>The kind of picture a weather model like WRF produces: a storm tracked across the North Atlantic over four days (red line, labelled day/hour), with sea-level pressure contours in hPa and shaded precipitation.</em>
+</p>
 
 ### What is a "domain decomposition"?
 
