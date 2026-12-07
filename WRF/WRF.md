@@ -75,7 +75,7 @@ Also needed: `make`, `m4`, `csh` (from `tcsh`), `perl`, and the zlib development
  
 > **A word of warning before you start.** What follows are the instructions we used to build WRF, but one or two things in them have been deliberately broken. Finding out which, and fixing them, is part of the challenge. Welcome to the Hunger Games of debugging, and may the odds be ever in your favour!
  
-**Libraries.** Build these in this order, all with the same compiler, into one install prefix:
+**Libraries.** Build these in order, all with the same compiler, into one install prefix:
  
 1. zlib 
 2. HDF5 
@@ -91,8 +91,7 @@ WRF needs NetCDF with NetCDF-4 (HDF5) support, and its `configure` script finds 
 **WRF.** Download the v4.7.1 source and run `configure`:
  
 ```bash
-wget https://github.com/wrf-model/WRF/archive/refs/tags/v4.7.1.tar.gz
-tar xzf v4.7.1.tar.gz
+git clone --recurse-submodules --branch v4.7.1 https://github.com/wrf-model/WRF.git WRF-4.7.1
 cd WRF-4.7.1
 ./configure
 ```
