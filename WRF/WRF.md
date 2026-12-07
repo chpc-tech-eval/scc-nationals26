@@ -25,36 +25,44 @@ Links:
 You'll need a Linux environment, Fortran and C compilers, an MPI library, and NetCDF installed. Basic familiarity with editing a namelist file helps, but you don't need to know any meteorology so do not worry!
 
 ### The challenge in short
+
 You will build WRF, prove the build works with a small test, and then make two real weather simulations run as fast as you can without changing the answer.
- 
-- **Benchmark 1** is a 12-hour simulation over the continental United States on a 12 km grid. It is big enough to be interesting and small enough to rerun often, so it is the one to learn on.
-- **Benchmark 2** is an idealized thunderstorm (a supercell) on a very large grid that you set up yourself. It needs no input data, but it is big enough to keep a small cluster busy for an hour or more. This is the heavyweight.
- 
+
+- **Task 1** is a 12-hour simulation over the continental United States on a 12 km grid. It is big enough to be interesting and small enough to rerun often, so it is the one to learn on. Instructions: [Task-1.md](Task-1.md).
+- **Task 2** is a simulation of the storm behind the April 2022 KwaZulu-Natal floods. Instructions: [Task-2.md](Task-2.md).
+
 For both, you must show that your output is still correct, and produce a picture of it.
+
+### Where to find what
+
+| File | What it covers |
+|---|---|
+| `WRF.md` (this file) | the challenge overview, marking, building the toolchain and WRF, the build check, and what goes in your submission archive |
+| [`Task-1.md`](Task-1.md) | Task 1: running, measuring, checking and visualising the CONUS 12 km case, and its submission items |
+| [`Task-2.md`](Task-2.md) | Task 2: running, measuring, checking and visualising the KwaZulu-Natal floods case, and its submission items |
 
 ---
 
 ### Marking
- 
+
 The WRF challenge is worth **10%** of the overall mark, split as follows:
- 
+
 | Component | Weight |
 |---|---|
-| Benchmark 1 | 3% |
-| Benchmark 2 | 3% |
-| Visualisation for Benchmark 1 | 1% |
-| Visualisation for Benchmark 2 | 1% |
+| Task 1 | 3% |
+| Task 2 | 3% |
+| Visualisation for Task 1 | 1% |
+| Visualisation for Task 2 | 1% |
 | Technical documentation | 2% |
 | **Total** | **10%** |
- 
+
 What is assessed in each part:
- 
-- **Benchmarks (3% each).** A complete run whose output passes the correctness check, and how fast it ran. A run that fails the correctness check earns no marks for that benchmark, however fast it is. Marks for speed are awarded **[to be decided: relative to other teams, or against a baseline time]**.
+
+- **Tasks (3% each).** A complete run whose output passes the correctness check, and how fast it ran. A run that fails the correctness check earns no marks for that task, however fast it is. Marks for speed are awarded **[to be decided: relative to other teams, or against a baseline time]**.
 - **Visualisations (1% each).** A clear, labelled figure made from the output of your best run, and the script that produced it.
 - **Technical documentation (2%).** Build instructions that someone else could follow to reproduce your result, including the versions you used, a record of what you changed to improve performance and why, and what you tried that did not work.
- 
+
 ---
- 
 
 ## 1. Tested configuration
 
@@ -72,16 +80,16 @@ WRF has been built and tested with the versions below. You may use others like d
 Also needed: `make`, `m4`, `csh` (from `tcsh`), `perl`, and the zlib development headers.
 
 ## 2. Build the toolchain and WRF
- 
+
 > **A word of warning before you start.** What follows are the instructions we used to build WRF, but one or two things in them have been deliberately broken. Finding out which, and fixing them, is part of the challenge. Welcome to the Hunger Games of debugging, and may the odds be ever in your favour!
- 
+
 **Libraries.** Build these in order, all with the same compiler, into one install prefix:
- 
-1. zlib 
-2. HDF5 
+
+1. zlib
+2. HDF5
 3. NetCDF-Fortran
 4. NetCDF-C
- 
+
 WRF needs NetCDF with NetCDF-4 (HDF5) support, and its `configure` script finds NetCDF through the `NETCDF` environment variable, so both NetCDF libraries must be reachable from that one location..
 
 ---
@@ -89,7 +97,7 @@ WRF needs NetCDF with NetCDF-4 (HDF5) support, and its `configure` script finds 
 ## 3. Actually Building WRF
 
 **WRF.** Download the v4.7.1 source and run `configure`:
- 
+
 ```bash
 git clone --recurse-submodules --branch v4.7.1 https://github.com/wrf-model/WRF.git WRF-4.7.1
 cd WRF-4.7.1
@@ -109,7 +117,7 @@ The build takes roughly 25 minutes. A good build produces `wrf.exe`, `real.exe`,
 
 ## 4. Check your build
 
-Before touching the benchmarks, prove the build works with a small idealised storm that needs no input data. WRF builds only one case per source tree (compiling a second case replaces the first one's executables), so do this in a separate copy:
+Before touching the tasks, prove the build works with a small idealised storm that needs no input data. WRF builds only one case per source tree (compiling a second case replaces the first one's executables), so do this in a separate copy:
 
 ```bash
 cd ..
@@ -118,7 +126,7 @@ cd WRF-ideal
 ./clean -a
 ./configure                      # same options as before
 ./compile em_quarter_ss > compile.log 2>&1
- 
+
 cd test/em_quarter_ss
 <launch ideal.exe, then launch wrf.exe with MPI>
 tail -3 rsl.error.0000
@@ -136,144 +144,24 @@ If something fails, the `rsl.error.*` files (one per rank) are where WRF explain
 
 ---
 
-## 5. Benchmark 1: CONUS 12 km
+## 5. Submission
 
-**What it is.** A 12-hour simulation (2019-11-26 12:00 to 2019-11-27 00:00 UTC) over the continental United States, on a 425 x 300 grid with 72-second time steps, which is 600 steps. The input data has already been prepared for you.
- 
-**Get the input.** The case comes from NCAR's benchmark page (https://www2.mmm.ucar.edu/wrf/site/benchmark_cases.html) and is about 3 GB. Make sure you have several GB of free disk space, because the run writes output and a restart file next to it.
- 
-```bash
-wget https://www2.mmm.ucar.edu/wrf/users/benchmark/v44/v4.4_bench_conus12km.tar.gz
-tar xzf v4.4_bench_conus12km.tar.gz
-cd v4.4_bench_conus12km
-cat README
-```
- 
-The tarball contains the input (`wrfinput_d01`, `wrfbdy_d01`), two namelists, reference output files made by NCAR with GNU and Intel builds (the files ending in `.gnu` and `.ifort`), a comparison script (`diffwrf.py`) and sample plots. Read the README.
- 
-**This benchmark uses the full 12-hour run.** The file `namelist.input` is set up for it. Ignore `namelist.input.restart`, which is for a separate 1-hour restart run.
-
-Just a note: 
-The 12 hours is simulated weather time, not the time the run takes. The model steps through 12 hours of weather in 72-second steps, which is 600 steps. How long that takes on the computer depends on the hardware and how well it's tuned. So do not be alarmed. 
-
-**Run it.** Add WRF's run-time files from your build to this directory without overwriting the case's own files, then launch:
- 
-```bash
-cp -rLn <path-to-your-WRF>/run/* .
-<launch wrf.exe with MPI>
-```
- 
-To use more than one node, MPI has to be told which nodes to use, and every node must be able to see this directory.
- 
-When the run finishes, `rsl.error.0000` should end with `SUCCESS COMPLETE WRF`, and there will be new `wrfout_d01_*` files.
- 
-**Measure it.** Your result is the total wall-clock time of the run, and the mean time per step:
- 
-```bash
-time mpirun -np <ranks> ./wrf.exe
-grep 'Timing for main' rsl.out.0000 | tail -n +2 | awk '{s+=$9;n++} END {print s/n, "s/step over", n, "steps"}'
-```
- 
-Lower is better. NCAR's own run is a baseline: the same `grep` on `rsl.out.0000.gnu` gives its time per step (it used 144 processes on 4 nodes).
- 
-**Check it is still correct.** A fast run that gives the wrong answer scores nothing. Compare your final output with NCAR's GNU reference:
- 
-```bash
-python diffwrf.py wrfout_d01_2019-11-27_00:00:00.gnu wrfout_d01_2019-11-27_00:00:00
-```
- 
-`diffwrf.py` needs Python with `netCDF4`, `numpy`, `scipy` and `matplotlib`. It also saves one PNG per variable in the current directory, which overwrites the sample images shipped with the case, so copy those somewhere first. The README shows a sample of what the output looks like: the averages should be about zero, and the standard deviations should be no larger than the ones in the README's table.
- 
-**Visualise it.** The script `viz.py` is provided with the challenge files in the /scripts folder. It reads a `wrfout` file and plots accumulated rainfall next to 10 m wind speed for the last time in the file:
- 
-```bash
-python viz.py wrfout_d01_2019-11-27_00:00:00
-```
- 
-It writes `conus12km.png`. Compare it with the sample `RAINNC.png` and `W.png` in the case directory. You may use any other plotting tool or variables if you prefer.
- 
-**Things you can tune** (and should read about): the number of MPI ranks, the shape of the decomposition, tiling, `dmpar` against `dm+sm` builds, compiler optimisation flags, I/O settings, and how ranks are pinned to cores.
- 
-**Rules.**
-- You may change: compiler flags, MPI and OpenMP settings, decomposition, tiling, process pinning, I/O settings, and the build configuration.
-- You may not change: the grid, the time step, the simulated period, or the physics options. Your output must stay consistent with the reference output.
- 
----
- 
-## 6. Benchmark 2: Scaled supercell
- 
-**What it is.** The same kind of idealized thunderstorm you ran in Section 4 (just a supercell, the `em_quarter_ss` case), on a much bigger grid. There is no input data to download: you make the case bigger by editing the namelist. At the size set below it has 657 x 657 columns and 41 levels at 125 m spacing, about 18 million grid cells, and it simulates two hours with 0.75-second steps, which is 9,600 steps. It is sized to fit in the memory of a small cluster, and to take about an hour or more to run. How long it takes on your hardware depends on how well you have tuned it.
- 
-**Set it up.** Reuse the `WRF-ideal` build from Section 4 and make a fresh run directory from its test case:
- 
-```bash
-cp -rL WRF-ideal/test/em_quarter_ss supercell
-cd supercell
-rm -f rsl.* wrfout_* wrfinput_d01
-```
- 
-Then edit `namelist.input`. For the lists that have several values (one per domain), change only the first value:
- 
-| Setting | Section | Value |
-|---|---|---|
-| `run_minutes` | `&time_control` | 120 |
-| `e_we` and `e_sn` | `&domains` | 657 |
-| `dx` and `dy` | `&domains` | 125 |
-| `time_step` | `&domains` | 0 |
-| `time_step_fract_num` | `&domains` | 3 |
-| `time_step_fract_den` | `&domains` | 4 |
- 
-Leave everything else as it is. Check your edits before you run anything, because a setting that does not take is easy to miss.
- 
-**Run it.** `ideal.exe` runs on a single process and builds the whole grid in one go, so run it on a node with plenty of free memory. Then launch WRF across as many nodes as you need; every node must be able to see this directory.
- 
-```bash
-./ideal.exe
-<launch wrf.exe with MPI>
-```
- 
-The run writes a history frame every 30 minutes, and each frame is large at this size, so check your free disk space first.
- 
-**Measure it.** Exactly as in Benchmark 1: total wall-clock time, and mean time per step (there will be 9,600 steps).
- 
-**Check it is still correct.** The script `compare.py` is provided with the challenge files. It prints how much your output differs from the reference for the main fields:
- 
-```bash
-python compare.py <reference-file> wrfout_d01_0001-01-01_00:00:00
-```
- 
-The averages should be about zero, and the standard deviations must stay within a reasonable range, so do not worry about perfectly matching the output but the closer the better
- 
-**Visualise it.** The script `vizqss.py` is provided with the challenge files:
- 
-```bash
-python vizqss.py wrfout_d01_0001-01-01_00:00:00
-```
- 
-It writes `supercell.png`: a map of the strongest updraft and a map of peak rain at the end of the run.
- 
-**Rules.** The same as Benchmark 1. In particular, do not change the grid, the time step or the simulated time, since those define the benchmark.
- 
----
- 
-## 7. Submission 
 Your submission is one archive per team containing:
- 
+
 1. **Build record**
    - `configure.wrf` and `compile.log` from your `em_real` build
    - the compiler, MPI and library versions you used
- 
+
 2. **Build check**
    - the last 20 lines of `rsl.error.0000` from the `em_quarter_ss` test, showing `SUCCESS COMPLETE WRF`
- 
-3. **For each benchmark**
-   - the `namelist.input` and the exact `mpirun` command for your best run
-   - `rsl.out.0000` from that run, and the total wall-clock time
-   - the correctness output (`diffwrf.py` for Benchmark 1, `compare.py` for Benchmark 2)
-   - the image from `viz.py` (Benchmark 1) or `vizqss.py` (Benchmark 2), and your working copy of the script
- 
+
+3. **For each task**
+   - everything listed under "Submission for Task 1" in [Task-1.md](Task-1.md)
+   - everything listed under "Submission for Task 2" in [Task-2.md](Task-2.md)
+
 4. **Technical documentation**
    - a short write-up covering how to reproduce your build, what you changed to improve performance and why, and what you tried that did not work (including what was broken in the instructions and how you fixed it)
- 
+
 Your results must be reproducible from what you submit. If we cannot rerun your best configuration from your archive, it will not be counted.
+
 GOOD LUCK!!!

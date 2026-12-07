@@ -1,0 +1,89 @@
+# WRF Task 1: CONUS 12 km
+
+Read [WRF.md](WRF.md) first. It covers building WRF, the build check, how the challenge is marked and what goes in your submission archive. This file covers Task 1 only.
+
+Task 1 is worth **3%**, plus **1%** for its visualisation.
+
+## What it is
+
+A 12-hour simulation (2019-11-26 12:00 to 2019-11-27 00:00 UTC) over the continental United States, on a 425 x 300 grid with 72-second time steps, which is 600 steps. The input data has already been prepared for you.
+
+## Get the input
+
+The case comes from NCAR's benchmark page (https://www2.mmm.ucar.edu/wrf/site/benchmark_cases.html) and is about 3 GB. Make sure you have several GB of free disk space, because the run writes output and a restart file next to it.
+
+```bash
+wget https://www2.mmm.ucar.edu/wrf/users/benchmark/v44/v4.4_bench_conus12km.tar.gz
+tar xzf v4.4_bench_conus12km.tar.gz
+cd v4.4_bench_conus12km
+cat README
+```
+
+The tarball contains the input (`wrfinput_d01`, `wrfbdy_d01`), two namelists, reference output files made by NCAR with GNU and Intel builds (the files ending in `.gnu` and `.ifort`), a comparison script (`diffwrf.py`) and sample plots. Read the README.
+
+**This task uses the full 12-hour run.** The file `namelist.input` is set up for it. Ignore `namelist.input.restart`, which is for a separate 1-hour restart run.
+
+Just a note:
+The 12 hours is simulated weather time, not the time the run takes. The model steps through 12 hours of weather in 72-second steps, which is 600 steps. How long that takes on the computer depends on the hardware and how well it's tuned. So do not be alarmed.
+
+## Run it
+
+Add WRF's run-time files from your build to this directory without overwriting the case's own files, then launch:
+
+```bash
+cp -rLn <path-to-your-WRF>/run/* .
+<launch wrf.exe with MPI>
+```
+
+To use more than one node, MPI has to be told which nodes to use, and every node must be able to see this directory.
+
+When the run finishes, `rsl.error.0000` should end with `SUCCESS COMPLETE WRF`, and there will be new `wrfout_d01_*` files.
+
+## Measure it
+
+Your result is the total wall-clock time of the run, and the mean time per step:
+
+```bash
+time mpirun -np <ranks> ./wrf.exe
+grep 'Timing for main' rsl.out.0000 | tail -n +2 | awk '{s+=$9;n++} END {print s/n, "s/step over", n, "steps"}'
+```
+
+Lower is better. NCAR's own run is a baseline: the same `grep` on `rsl.out.0000.gnu` gives its time per step (it used 144 processes on 4 nodes).
+
+## Check it is still correct
+
+A fast run that gives the wrong answer scores nothing. Compare your final output with NCAR's GNU reference:
+
+```bash
+python diffwrf.py wrfout_d01_2019-11-27_00:00:00.gnu wrfout_d01_2019-11-27_00:00:00
+```
+
+`diffwrf.py` needs Python with `netCDF4`, `numpy`, `scipy` and `matplotlib`. It also saves one PNG per variable in the current directory, which overwrites the sample images shipped with the case, so copy those somewhere first. The README shows a sample of what the output looks like: the averages should be about zero, and the standard deviations should be no larger than the ones in the README's table.
+
+## Visualise it
+
+The script `viz.py` is provided with the challenge files in the /scripts folder. It reads a `wrfout` file and plots accumulated rainfall next to 10 m wind speed for the last time in the file:
+
+```bash
+python viz.py wrfout_d01_2019-11-27_00:00:00
+```
+
+It writes `conus12km.png`. Compare it with the sample `RAINNC.png` and `W.png` in the case directory. You may use any other plotting tool or variables if you prefer.
+
+## Things you can tune
+
+The number of MPI ranks, the shape of the decomposition, tiling, `dmpar` against `dm+sm` builds, compiler optimisation flags, I/O settings, and how ranks are pinned to cores. Read about them.
+
+## Rules
+
+- You may change: compiler flags, MPI and OpenMP settings, decomposition, tiling, process pinning, I/O settings, and the build configuration.
+- You may not change: the grid, the time step, the simulated period, or the physics options. Your output must stay consistent with the reference output.
+
+## Submission for Task 1
+
+Put these in your team's submission archive (see [WRF.md](WRF.md), section 5):
+
+- the `namelist.input` and the exact `mpirun` command for your best run
+- `rsl.out.0000` from that run, and the total wall-clock time
+- the correctness output from `diffwrf.py`
+- the image from `viz.py`, and your working copy of the script
