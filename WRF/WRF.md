@@ -44,7 +44,7 @@ You'll need a Linux environment, Fortran and C compilers, an MPI library, and Ne
 You will build WRF, prove the build works with a small test, and then make two real weather simulations run as fast as you can without changing the answer.
 
 - **Task 1** is a 12-hour simulation over the continental United States on a 12 km grid. It is big enough to be interesting and small enough to rerun often, so it is the one to learn on. Instructions: [Task-1.md](Task-1.md).
-- **Task 2** is a simulation of the storm behind the April 2022 KwaZulu-Natal floods. **To be confirmed:** its instructions will be published in [Task-2.md](Task-2.md) before the WRF benchmarking day.
+- **Task 2** is an 8-hour simulation of the storm behind the April 2022 KwaZulu-Natal floods, on a 3 km grid over eastern South Africa. It has a short warm-up run for tuning and a full run that is scored. Instructions: [Task-2.md](Task-2.md).
 
 For both, you must show that your output is still correct, and produce a picture of it.
 
@@ -54,7 +54,8 @@ For both, you must show that your output is still correct, and produce a picture
 |---|---|
 | `WRF.md` (this file) | the challenge overview, marking, building the toolchain and WRF, the build check, and what goes in your submission archive |
 | [`Task-1.md`](Task-1.md) | Task 1: running, measuring, checking and visualising the CONUS 12 km case, and its submission items |
-| [`Task-2.md`](Task-2.md) | Task 2: the KwaZulu-Natal floods case. **To be confirmed**: instructions to follow |
+| [`Task-2.md`](Task-2.md) | Task 2: running, measuring, checking and visualising the KwaZulu-Natal floods case, and its submission items |
+| [`scripts/wrf2vtk.py`](scripts/wrf2vtk.py) | converts Task 2's output for ParaView |
 
 ---
 
