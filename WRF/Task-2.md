@@ -4,9 +4,9 @@ Read [WRF.md](WRF.md) first. It covers building WRF, the build check, how the ch
 
 Task 2 is worth **3%**, plus **1%** for its visualisation. It has two runs: a short **warm-up** for you to tune with, and a **full run**. Only the full run is scored.
 
-## What it is
+## What the dataset is
 
-On 11 and 12 April 2022 a storm stalled over KwaZulu-Natal. In places more than 300 mm of rain fell in a single day, Durban flooded, and more than 400 people died. In this task you replay that storm with WRF, starting from the real state of the atmosphere on the morning of 11 April 2022, and then turn the result into a 3D picture of the storm.
+I'm sure you all remember the 2022 KZN floods. On 11 and 12 April, a storm stalled over KwaZulu-Natal, causing more than 300 mm of rain in some areas in a single day. Durban flooded, and more than 400 people died. In this task, you will replay that storm using WRF, starting from the real state of the atmosphere on the morning of 11 April 2022. Once you have your results, you will visualise the storm using ParaView.
 
 <p align="center">
   <img src="images/kzn-floods-2022.jpg" alt="Cars and trucks submerged in brown floodwater on a highway in KwaZulu-Natal, with traffic queued on the dry carriageway alongside" width="720">
@@ -33,13 +33,13 @@ You do not need to know any meteorology. The input data has already been prepare
 | Full run | 8 simulated hours (1 920 steps), ending 11 April 2022, 14:00 UTC (16:00 in South Africa). Scored |
 | Output | one complete history file every simulated hour: about 0.4 GB each with netCDF-4 compression, 1.3 GB without |
 | Disk | about 15 GB for the full run, 3 GB for a warm-up run |
-| Memory | roughly 13 GB plus 0.5 GB for every MPI rank, across the whole cluster. The node running rank 0 needs a few GB more, because rank 0 collects each history file before writing it |
+| Memory | test this and find out ;) |
 
-Just a note: as in Task 1, "8 hours" is simulated weather time. The full run takes about an hour or more of real time, depending on your cluster and how well you tune it, and the warm-up takes several minutes. Heavy rain falls along the coast for the whole 8 hours, so every step has a real storm to calculate.
+Just a note: as in Task 1, "8 hours" is simulated weather time. The full run takes about an hour or more of real time, depending on your cluster and how well you tune it, and the warm-up takes several minutes. 
 
 ## Get the input
 
-Your team captain collects the pack from the organisers' booth on the competition USB drive: `scc-wrf-kzn2022.tar.gz` and its fingerprint file `scc-wrf-kzn2022.tar.gz.sha256`. Unpack it somewhere every node can see:
+Your team captain collects the pack from the organisers' booth on the competition USB drive: `scc-wrf-kzn2022.tar.gz` and its fingerprint file `scc-wrf-kzn2022.tar.gz.sha256`. Unpack it and make sure that each of your nodes can see it:
 
 ```bash
 sha256sum -c scc-wrf-kzn2022.tar.gz.sha256
@@ -68,7 +68,7 @@ ulimit -s unlimited                # WRF needs a big stack. Set it on every node
 WRF_DIR=/path/to/your/WRF LAUNCH="mpirun -np <ranks> --hostfile <hosts>" ./run_benchmark.sh warmup
 ```
 
-The warm-up is exactly the first hour of the full run, with the same settings, so whatever makes the warm-up fastest is what you want for the full run. At the end it prints your seconds per step and an estimate of how long the full run will take.
+The warm-up is exactly the first hour of the full run, with the same settings, so whatever makes the warm-up fastest is what you want for the full run. At the end, it prints your seconds per step and an estimate of how long the full run will take (for your convenience... you're welcome heehee).
 
 **The full run.** When you are happy with your settings:
 
@@ -90,11 +90,13 @@ To tune the namelist, copy `namelist.input` somewhere outside the pack, edit the
 
 To follow a run while it is going: `tail -f <RUN_DIR>/rsl.out.0000`. Each `Timing for main` line is one 15-second step.
 
+You will need to gain a good understanding of how this benchmark works and scales in order to tune your run as fast as possible. Task 1 should have helped you to do this.
+
 ## Measure it
 
-Your result is the wall-clock time of the full run, as measured by `run_benchmark.sh`: from the start of your launch line to its end, including start-up, reading the inputs and writing every history file. The script prints it and saves it in `walltime.txt` in the run directory. Lower is better.
+Your result is the wall-clock time of the full run, as measured by `run_benchmark.sh`: from the start of your launch line to its end, including start-up, reading the inputs and writing every history file. The script prints it and saves it in `walltime.txt` in the run directory. Lower is better (obviously, lol).
 
-The script also prints your mean seconds per step and how much of the time went on writing output. Use those to see where your time goes.
+The script also prints your mean seconds per step and how much time was spent writing output. Use those to see where your time goes.
 
 ## Check it is still correct
 
@@ -173,4 +175,6 @@ Put these in your team's submission archive (see [WRF.md](WRF.md), section 5):
 - the visualisation images, the ParaView state file or Python trace, and the `wrf2vtk.py` command you ran
 - in your technical documentation: the warm-up times of the settings you tried, and what each one changed
 
-Keep the whole run directory, history files included, until the judges have seen it.
+Keep the whole run directory, history files included, until the judges have seen it. And be prepared to answer some questions about your approach. 
+
+Goodluck!
