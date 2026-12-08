@@ -2,7 +2,7 @@
 
 Read [WRF.md](WRF.md) first. It covers building WRF, the build check, how the challenge is marked and what goes in your submission archive. This file covers Task 1 only.
 
-Task 1 is worth **3%**, plus **1%** for its visualisation.
+Task 1 is worth **3%**, plus **1%** for its visualisation. 
 
 ## What it is
 
@@ -50,6 +50,34 @@ grep 'Timing for main' rsl.out.0000 | tail -n +2 | awk '{s+=$9;n++} END {print s
 
 Lower is better. NCAR's own run is a baseline: the same `grep` on `rsl.out.0000.gnu` gives its time per step (it used 144 processes on 4 nodes).
 
+
+**Scaling study.** Benchmark 1 is also a scaling test. You must run it on a single node and across more than one node, and show how the time changes as you add nodes.
+ 
+1. **Single-node run.** Use all the cores of one node and tune it as hard as you like. This is your baseline.
+2. **Multi-node runs.** Repeat on every node count you can get ( i.e. 2 nodes and up to all of your nodes). You may re-tune for each node count: the best settings on one node are rarely the best on three.
+3. **Repeat every configuration at least twice** and report the best, so one noisy run does not mislead you.
+ 
+Each run overwrites the logs and output of the one before it. After every run, copy `rsl.out.0000` and `namelist.input` into a labelled folder (for example `run_2nodes_a`), and run the correctness check straight away on any run you plan to submit.
+ 
+For each node count N, work out from your timings:
+ 
+- **speedup** = (wall-clock time on 1 node) / (wall-clock time on N nodes)
+- **efficiency** = speedup / N
+ 
+Put your results in a table like this:
+ 
+| Nodes | Ranks | Decomposition (`nproc_x` x `nproc_y`) | Wall-clock (s) | Mean s/step | Speedup | Efficiency |
+|---|---|---|---|---|---|---|
+| 1 | | | | | 1.0 | 100% |
+| 2 | | | | | | |
+ 
+Then plot speedup against the number of nodes, with the ideal straight line (speedup equal to N) for comparison. In your write-up, explain why your scaling is not perfect (halo exchange over the network, decomposition shape, I/O, memory bandwidth, or anything else you found) and what you did about it.
+ 
+If you cannot get more than one node, scale across cores instead (for example 2, 4, 8 and 16 ranks) and say so in your write-up.
+
+Include these findings in the technical documentation for the benchmark because you will be submitting one .md file. 
+
+
 ## Check it is still correct
 
 A fast run that gives the wrong answer scores nothing. Compare your final output with NCAR's GNU reference:
@@ -61,14 +89,13 @@ python diffwrf.py wrfout_d01_2019-11-27_00:00:00.gnu wrfout_d01_2019-11-27_00:00
 `diffwrf.py` needs Python with `netCDF4`, `numpy`, `scipy` and `matplotlib`. It also saves one PNG per variable in the current directory, which overwrites the sample images shipped with the case, so copy those somewhere first. The README shows a sample of what the output looks like: the averages should be about zero, and the standard deviations should be no larger than the ones in the README's table.
 
 ## Visualise it
-
-The script `viz.py` is provided with the challenge files in the /scripts folder. It reads a `wrfout` file and plots accumulated rainfall next to 10 m wind speed for the last time in the file:
-
-```bash
-python viz.py wrfout_d01_2019-11-27_00:00:00
-```
-
-It writes `conus12km.png`. Compare it with the sample `RAINNC.png` and `W.png` in the case directory. You may use any other plotting tool or variables if you prefer.
+Use **ParaView** to make a **moving visualisation** of your simulation: an animation of the weather changing over the 12 hours, not a single still picture.
+ 
+- Show at least two fields, for example accumulated rainfall and 10 m wind speed, or others of your choice.
+- Make it clear and labelled: what is shown, the units, the colour scale and the model time.
+- An animation needs more than one output time. Make a separate run for it, with `history_interval` in `namelist.input` (in minutes) set so that a frame is written at least every hour. Every 30 minutes gives a smoother result. The frames are large, so check your free disk space.
+- Do not use that run for your timings. Writing extra output slows the run down, so your timed runs should use your normal settings. The final output of the animation run should still pass the correctness check.
+ 
 
 ## Things you can tune
 
@@ -87,3 +114,5 @@ Put these in your team's submission archive (see [WRF.md](WRF.md), section 5):
 - `rsl.out.0000` from that run, and the total wall-clock time
 - the correctness output from `diffwrf.py`
 - the image from `viz.py`, and your working copy of the script
+- your scaling study results in the format above, including the speedup against N nodes plot.
+  
