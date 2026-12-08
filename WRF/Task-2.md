@@ -92,6 +92,33 @@ To follow a run while it is going: `tail -f <RUN_DIR>/rsl.out.0000`. Each `Timin
 
 You will need to gain a good understanding of how this benchmark works and scales in order to tune your run as fast as possible. Task 1 should have helped you to do this.
 
+### Struggling with the script? Run it like Task 1
+
+You are welcome to skip `run_benchmark.sh` and run WRF yourself, the same way as in Task 1. Use a fresh folder for every run:
+
+```bash
+cd scc-wrf-kzn2022
+mkdir my_run && cd my_run
+cp -rL <path-to-your-WRF>/run/* .
+cp ../namelist.input ../check_fields.txt ../inputs/wrfinput_d01 ../inputs/wrfbdy_d01 ../inputs/tables/* .
+```
+
+Run the two `cp` lines in that order: the second replaces WRF's example `namelist.input` with the pack's. Then, in this folder's `namelist.input`, set `run_hours = 1` for a warm-up or `run_hours = 8` for the full run, and make any `TEAM MAY CHANGE` edits. Launch it and time it:
+
+```bash
+ulimit -s unlimited                # on every node
+time mpirun -np <ranks> ./wrf.exe
+```
+
+Then check the run yourself, from inside the folder, giving the checker the `real` seconds that `time` printed:
+
+```bash
+python3 ../check_result.py . --hours 1 --walltime <seconds>     # a warm-up
+python3 ../check_result.py . --walltime <seconds>               # the full run
+```
+
+It prints `RESULT: PASS` or `RESULT: FAIL` and writes `benchmark_result.json`, exactly as it does at the end of the script. A full run that passes this way counts the same as one run with the script, and all the other rules still apply. If you forget `check_fields.txt`, WRF does not write `check_d01.nc` and the check fails. If you forget the tables, the run is valid but slower. In your submission, include the output of `time` in place of `walltime.txt`, `run_info.txt` and `wrf_launch.log`.
+
 ## Measure it
 
 Your result is the wall-clock time of the full run, as measured by `run_benchmark.sh`: from the start of your launch line to its end, including start-up, reading the inputs and writing every history file. The script prints it and saves it in `walltime.txt` in the run directory. Lower is better (obviously, lol).
