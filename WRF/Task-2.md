@@ -92,6 +92,33 @@ To follow a run while it is going: `tail -f <RUN_DIR>/rsl.out.0000`. Each `Timin
 
 You will need to gain a good understanding of how this benchmark works and scales in order to tune your run as fast as possible. Task 1 should have helped you to do this.
 
+### Struggling with the script? Run it like Task 1
+
+You are welcome to skip `run_benchmark.sh` and run WRF yourself, the same way as in Task 1. Use a fresh folder for every run:
+
+```bash
+cd scc-wrf-kzn2022
+mkdir my_run && cd my_run
+cp -rL <path-to-your-WRF>/run/* .
+cp ../namelist.input ../check_fields.txt ../inputs/wrfinput_d01 ../inputs/wrfbdy_d01 ../inputs/tables/* .
+```
+
+Run the two `cp` lines in that order: the second replaces WRF's example `namelist.input` with the pack's. Then, in this folder's `namelist.input`, set `run_hours = 1` for a warm-up or `run_hours = 8` for the full run, and make any `TEAM MAY CHANGE` edits. Launch it and time it:
+
+```bash
+ulimit -s unlimited                # on every node
+time mpirun -np <ranks> ./wrf.exe
+```
+
+Then check the run yourself, from inside the folder, giving the checker the `real` seconds that `time` printed:
+
+```bash
+python3 ../check_result.py . --hours 1 --walltime <seconds>     # a warm-up
+python3 ../check_result.py . --walltime <seconds>               # the full run
+```
+
+It prints `RESULT: PASS` or `RESULT: FAIL` and writes `benchmark_result.json`, exactly as it does at the end of the script. A full run that passes this way counts the same as one run with the script, and all the other rules still apply. If you forget `check_fields.txt`, WRF does not write `check_d01.nc` and the check fails. If you forget the tables, the run is valid but slower. In your submission, include the output of `time` in place of `walltime.txt`, `run_info.txt` and `wrf_launch.log`.
+
 ## Measure it
 
 Your result is the wall-clock time of the full run, as measured by `run_benchmark.sh`: from the start of your launch line to its end, including start-up, reading the inputs and writing every history file. The script prints it and saves it in `walltime.txt` in the run directory. Lower is better (obviously, lol).
@@ -172,9 +199,16 @@ Put these in your team's submission archive (see [WRF.md](WRF.md), section 5):
 
 - from the run directory of your full run: `benchmark_result.json`, `walltime.txt`, `run_info.txt`, `namelist.input`, `namelist.output`, `rsl.out.0000`, `rsl.error.0000`, `wrf_launch.log` and `check_d01.nc`
 - your job script, the exact launch line, and any environment settings it relied on (for example `OMP_NUM_THREADS`)
+- the WRF that made your full run:
+  - a copy of its `wrf.exe`, the file itself and not a link (`run_benchmark.sh` puts only a link to your build in the run directory)
+  - its fingerprint, taken straight after the full run: `sha256sum $(readlink -f <RUN_DIR>/wrf.exe)`
+  - if it is a different build from the one in your build record ([WRF.md](WRF.md), section 5): its own `configure.wrf` and `compile.log`
+- if you ran it through Slurm (or another scheduler): the job's output file (`slurm-<jobid>.out`) and the output of `sacct -j <jobid> -X -P -o JobID,JobName,Start,End,Elapsed,NNodes,NTasks,NodeList,State`
 - the visualisation images, the ParaView state file or Python trace, and the `wrf2vtk.py` command you ran
 - in your technical documentation: the warm-up times of the settings you tried, and what each one changed
 
-Keep the whole run directory, history files included, until the judges have seen it. And be prepared to answer some questions about your approach. 
+Keep the whole run directory, history files included, exactly as it is until the judges have seen it: do not rename, copy over or touch its files. Build any later WRF in a new folder, not over the one that made your full run.
+
+The judges may ask you to repeat your warm-up in front of them, with the `wrf.exe` and job script you submitted. Its time per step should match your full run's. And be prepared to answer some questions about your approach. 
 
 Goodluck!
