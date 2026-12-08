@@ -199,9 +199,16 @@ Put these in your team's submission archive (see [WRF.md](WRF.md), section 5):
 
 - from the run directory of your full run: `benchmark_result.json`, `walltime.txt`, `run_info.txt`, `namelist.input`, `namelist.output`, `rsl.out.0000`, `rsl.error.0000`, `wrf_launch.log` and `check_d01.nc`
 - your job script, the exact launch line, and any environment settings it relied on (for example `OMP_NUM_THREADS`)
+- the WRF that made your full run:
+  - a copy of its `wrf.exe`, the file itself and not a link (`run_benchmark.sh` puts only a link to your build in the run directory)
+  - its fingerprint, taken straight after the full run: `sha256sum $(readlink -f <RUN_DIR>/wrf.exe)`
+  - if it is a different build from the one in your build record ([WRF.md](WRF.md), section 5): its own `configure.wrf` and `compile.log`
+- if you ran it through Slurm (or another scheduler): the job's output file (`slurm-<jobid>.out`) and the output of `sacct -j <jobid> -X -P -o JobID,JobName,Start,End,Elapsed,NNodes,NTasks,NodeList,State`
 - the visualisation images, the ParaView state file or Python trace, and the `wrf2vtk.py` command you ran
 - in your technical documentation: the warm-up times of the settings you tried, and what each one changed
 
-Keep the whole run directory, history files included, until the judges have seen it. And be prepared to answer some questions about your approach. 
+Keep the whole run directory, history files included, exactly as it is until the judges have seen it: do not rename, copy over or touch its files. Build any later WRF in a new folder, not over the one that made your full run.
+
+The judges may ask you to repeat your warm-up in front of them, with the `wrf.exe` and job script you submitted. Its time per step should match your full run's. And be prepared to answer some questions about your approach. 
 
 Goodluck!
