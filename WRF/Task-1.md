@@ -110,9 +110,9 @@ The number of MPI ranks, the shape of the decomposition, tiling, `dmpar` against
 
 Put these in your team's submission archive (see [WRF.md](WRF.md), section 5):
 
-- the `namelist.input` and the exact `mpirun` command for your best run
-- `rsl.out.0000` from that run, and the total wall-clock time
-- the correctness output from `diffwrf.py`
-- the image from `viz.py`, and your working copy of the script
-- your scaling study results in the format above, including the speedup against N nodes plot.
+- the `namelist.input` and the exact `mpirun` command for your best run (copy the contents of `namelist.input` and paste into a .txt file including your `mpirun` command)
+- `rsl.out.0000` from that run, and the total wall-clock time (copy the contents of the file and paste into a .txt file)
+- the correctness output from `diffwrf.py` (copy the contents of the file and paste into a .txt file)
+- your Paraview visualisation.
+- your scaling study results in the format above, including the speedup against N nodes plot (this should be in a .md file)
   
