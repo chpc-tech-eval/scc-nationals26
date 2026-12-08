@@ -89,14 +89,13 @@ python diffwrf.py wrfout_d01_2019-11-27_00:00:00.gnu wrfout_d01_2019-11-27_00:00
 `diffwrf.py` needs Python with `netCDF4`, `numpy`, `scipy` and `matplotlib`. It also saves one PNG per variable in the current directory, which overwrites the sample images shipped with the case, so copy those somewhere first. The README shows a sample of what the output looks like: the averages should be about zero, and the standard deviations should be no larger than the ones in the README's table.
 
 ## Visualise it
-
-The script `viz.py` is provided with the challenge files in the /scripts folder. It reads a `wrfout` file and plots accumulated rainfall next to 10 m wind speed for the last time in the file:
-
-```bash
-python viz.py wrfout_d01_2019-11-27_00:00:00
-```
-
-It writes `conus12km.png`. Compare it with the sample `RAINNC.png` and `W.png` in the case directory. You may use any other plotting tool or variables if you prefer.
+Use **ParaView** to make a **moving visualisation** of your simulation: an animation of the weather changing over the 12 hours, not a single still picture.
+ 
+- Show at least two fields, for example accumulated rainfall and 10 m wind speed, or others of your choice.
+- Make it clear and labelled: what is shown, the units, the colour scale and the model time.
+- An animation needs more than one output time. Make a separate run for it, with `history_interval` in `namelist.input` (in minutes) set so that a frame is written at least every hour. Every 30 minutes gives a smoother result. The frames are large, so check your free disk space.
+- Do not use that run for your timings. Writing extra output slows the run down, so your timed runs should use your normal settings. The final output of the animation run should still pass the correctness check.
+ 
 
 ## Things you can tune
 
