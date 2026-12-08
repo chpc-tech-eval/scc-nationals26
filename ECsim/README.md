@@ -111,12 +111,12 @@ Plasma simulations are a good stress test for a cluster: every time step mixes h
 
 ### Results Table
 
-Use this table to log results for all input cases and and as the template for submitting your final results in a .md file.
+Use this table example template log results for all input cases and and as the template for submitting your final results in a .md file.
 
 | MPI Processes | Initialization (s) | Moments Gathering (s) | Field Calculation (s) | Particle Mover (s) | Writing (s) | Total Runtime (s) |
 |:---:|:---:|:---:|:---:|:---:|:---:|:---:|
-| 1 core (1x1x1) | 0.193162 | ...| ... | ... | ... | 1292.54 |
-| 32 cores (2x4x4) |  |  |  |  |  |  |
+| E.g 8 core (2x2x2) | 0.193162 | ...| ... | ... | ... | 1292.54 |
+| E.g 32 cores (2x4x4) |  |  |  |  |  |  |
 
 ## Submission requirements (**Documentation should be in ONE .md file**)
 
