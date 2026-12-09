@@ -143,6 +143,24 @@ The answer is read from `choices[0].message.content`.
 
 ---
 
+## Running the scoring script
+
+`score.sh` and `serve_bench.py` must sit in the same folder. Add your own `#SBATCH` lines if you use Slurm.
+
+```bash
+#!/bin/bash
+MODEL=/path/to/your-model.gguf
+LLAMA=/path/to/llama.cpp
+EVAL=/path/to/eval.txt
+VISION=/path/to/vision.jsonl
+
+# Tests 1 and 2: one node, no servers running
+TIERS="t1-a t1-b t2-a t2-b" ./score.sh config.yaml $MODEL $LLAMA $EVAL $VISION results_t12
+
+# Test 3: start your servers first, then run from your head node
+TIERS=t3 ./score.sh config.yaml $MODEL $LLAMA $EVAL $VISION results_t3
+```
+
 ## Rules for all tests
 
 - No llama.cpp source code changes.
