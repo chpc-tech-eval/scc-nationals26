@@ -35,8 +35,8 @@ Test 3: serve a vision model across your whole cluster as fast as possible.
 | --- | --- | --- | --- | --- |
 | Test 1 | llama-bench | 1 node | Allowed | 20% |
 | Test 2 | llama-batched-bench | 1 node | Allowed | 30% |
-| Test 3 | llama-server | Whole cluster | Not allowed | 40% |
-| Interview | your brain | what you understand | N/A | 10% |
+| Test 3 | llama-server | Whole cluster | Not allowed | 30% |
+| Interview | your brain | what you understand | N/A | 20% |
 
 - **llama.cpp:** release `v0.6.0` (commit `d812350`). No source code changes in any test. Build flags are free, but you may not inject code (`-include`, `-imacros`, `-Wl,--wrap`, `LD_PRELOAD`).
 - **Files:** all models, the evaluation text and the Test 3 dataset are provided on USB on the day. Download the models beforehand for your own preparation.
