@@ -147,6 +147,21 @@ The answer is read from `choices[0].message.content`.
 
 `score.sh` and `serve_bench.py` must sit in the same folder. Add your own `#SBATCH` lines if you use Slurm.
 
+Create a `config.yaml` with your flags per tier and your Test 3 url, for example:
+
+```yaml
+per_tier:
+  t1-a: { flags: "-t 16 -fa on" }
+  t1-b: { flags: "-t 16 -fa on" }
+  t2-a: { flags: "-t 16 -fa on -c 16384 -npl 16" }
+  t2-b: { flags: "-t 16 -fa on -c 36864 -npl 8" }
+  t3:   { url: "http://localhost:8008" }
+```
+
+For t2 tiers, `-c` must be at least `(prompt + generated) x npl`.
+
+Then run:
+
 ```bash
 #!/bin/bash
 MODEL=/path/to/your-model.gguf
