@@ -188,7 +188,7 @@ Things that catch people out:
 
 ## Rules
 
-- You may change: compiler, compiler flags and libraries, MPI and OpenMP settings, process pinning, operating system, network and file system settings, where the run directory lives, and the namelist lines marked `TEAM MAY CHANGE`: `numtiles`, `nproc_x`, `nproc_y`, `io_form_history`, `io_form_input`, `io_form_boundary`, `nocolons`, `nio_tasks_per_group` and `nio_groups`. The other tile settings (`tile_sz_x`, `tile_sz_y`, `numtiles_x`, `numtiles_y`) are also allowed.
+- You may change: compiler, compiler flags and libraries, MPI and OpenMP settings, process pinning, operating system, network and file system settings, where the run directory lives, and the namelist lines marked `TEAM MAY CHANGE`: `numtiles`, `nproc_x`, `nproc_y`, `io_form_history`, `io_form_input`, `io_form_boundary`, `nocolons`, `nio_tasks_per_group` and `nio_groups`. The other tile settings (`tile_sz_x`, `tile_sz_y`, `numtiles_x`, `numtiles_y`, `tile_strategy`, `numtiles_inc`) are also allowed, and so are `use_netcdf_classic`, `ncd_nofill`, `debug_level` and `io_form_restart`.
 - You may not change: any other namelist setting, and you may not add settings. You may not change anything in the pack (the inputs, the tables, `check_fields.txt`, the run script, the checker or the reference), or the WRF version.
 - **Output.** Every simulated hour WRF must write one complete history file, `wrfout_d01_<time>`, holding the whole grid, in netCDF (`io_form_history` 2, 11 or 13, with or without I/O quilting). Per-rank pieces (`io_form` 102) do not count.
 - A run counts only if `run_benchmark.sh full` printed `RESULT: PASS`, and the judges' own check of your run directory agrees.
