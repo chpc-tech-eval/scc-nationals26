@@ -1,0 +1,228 @@
+diff --git a/applications/exahype2/ccz4/ccz4.py b/applications/exahype2/ccz4/ccz4.py
+index 2feef1f38..434436d45 100644
+--- a/applications/exahype2/ccz4/ccz4.py
++++ b/applications/exahype2/ccz4/ccz4.py
+@@ -113,6 +113,8 @@ if __name__ == "__main__":
+         self._my_user_includes = """
+ #include "../CCZ4Kernels.h"
+ """
++        self._device_resident_rk = False
++
+         if SuperClass==exahype2.solvers.fv.rusanov.GlobalAdaptiveTimeStep:
+           SuperClass.__init__(
+             self,
+@@ -204,7 +206,6 @@ if __name__ == "__main__":
+           source_term=exahype2.solvers.PDETerms.User_Defined_Implementation,
+           refinement_criterion = exahype2.solvers.PDETerms.User_Defined_Implementation,
+           eigenvalues = exahype2.solvers.PDETerms.User_Defined_Implementation,
+-          reconstruction_with_rk = args.SO_flag
+         )
+ 
+         if SuperClass==exahype2.solvers.rkfd.fd4.GlobalAdaptiveTimeStepWithEnclaveTasking:
+@@ -218,6 +219,8 @@ if __name__ == "__main__":
+             KOSigma                                  = self._KO_Sigma
+           )
+         
++        self._device_resident_rk = False
++
+         if SuperClass==exahype2.solvers.fv.rusanov.GlobalAdaptiveTimeStep:
+           self.postprocess_updated_patch += """{
+     #if Dimensions==2
+diff --git a/python/exahype2/solvers/rkfd/SeparateSweeps.EnclaveTask.template.cpp b/python/exahype2/solvers/rkfd/SeparateSweeps.EnclaveTask.template.cpp
+index b1af706de..289a03702 100644
+--- a/python/exahype2/solvers/rkfd/SeparateSweeps.EnclaveTask.template.cpp
++++ b/python/exahype2/solvers/rkfd/SeparateSweeps.EnclaveTask.template.cpp
+@@ -430,7 +430,9 @@ void {{NAMESPACE | join("::")}}::{{CLASSNAME}}::fuse( const std::vector<Task*>&
+   // If _reconstructedPatchDeviceNumber is not HostDevice, then the reconstructed patch has been copied to a GPU prior to fusing.
+   // In this case we know that the fused task is not responsible for memory management of the reconstructed patch so we do not free it.
+   
++  #if not defined(GPUOffloadingOff)
+   if (_reconstructedPatchDeviceNumber == tarch::accelerator::Device::HostDevice){
++  #endif
+     for (int i=0; i<patchData.numberOfCells; i++) {
+       tarch::freeMemory(patchData.QIn[i], tarch::MemoryLocation::ManagedSharedAcceleratorDeviceMemory, targetDevice);
+       ::exahype2::EnclaveBookkeeping::getInstance().finishedTask(
+@@ -442,6 +444,7 @@ void {{NAMESPACE | join("::")}}::{{CLASSNAME}}::fuse( const std::vector<Task*>&
+         patchData.cellSize[i]
+       );
+     }
++  #if not defined(GPUOffloadingOff)
+   } else{
+   
+     currentTask = 0;
+@@ -475,5 +478,6 @@ void {{NAMESPACE | join("::")}}::{{CLASSNAME}}::fuse( const std::vector<Task*>&
+     );
+     gpuPatchData.destroyWithoutCopy();
+   }
++  #endif
+ }
+ {% endif %}
+diff --git a/python/exahype2/solvers/rkfd/SeparateSweeps.py b/python/exahype2/solvers/rkfd/SeparateSweeps.py
+index fd2c21058..08c31403c 100644
+--- a/python/exahype2/solvers/rkfd/SeparateSweeps.py
++++ b/python/exahype2/solvers/rkfd/SeparateSweeps.py
+@@ -13,6 +13,8 @@ from peano4.api.toolbox.blockstructured.ReconstructPatchAndApplyFunctor import (
+ )
+ 
+ from exahype2.solvers.ButcherTableau import ButcherTableau
++from exahype2.solvers.LagrangeBasis import render_tensor_1
++from exahype2.solvers.LagrangeBasis import render_tensor_2
+ 
+ 
+ class UpdateCell(ReconstructPatchAndApplyFunctor):
+@@ -575,6 +577,20 @@ class SeparateSweeps(CellCenteredFiniteDifferences):
+ 
+         self.create_action_sets()
+ 
++        if not getattr(self, "_rk_butcher_constants_added", False):
++          self._rk_butcher_constants_added = True
++          self.add_solver_constants("static constexpr double RKWeights[] = {};\n\n".format(
++            render_tensor_1(tensor=ButcherTableau(self._rk_order).final_estimate_weights())
++          ))
++          tensor = render_tensor_2(tensor=ButcherTableau(self._rk_order).weight_matrix(), use_multidimensional_arrays=True)
++          tensor = tensor.replace("{{", "{ {")
++          tensor = tensor.replace("}}", "} }")
++          self.add_solver_constants("static constexpr double RKWeightMatrix[{}][{}] = {};\n\n".format(
++            self._rk_order,
++            self._rk_order,
++            tensor
++          ))
++
+     def add_entries_to_text_replacement_dictionary(self, d):
+         """
+         d: Dictionary of string to string
+diff --git a/python/exahype2/solvers/rkfd/SeparateSweepsWithEnclaveTasking.py b/python/exahype2/solvers/rkfd/SeparateSweepsWithEnclaveTasking.py
+index f7c5d9d5a..e28e63e5f 100644
+--- a/python/exahype2/solvers/rkfd/SeparateSweepsWithEnclaveTasking.py
++++ b/python/exahype2/solvers/rkfd/SeparateSweepsWithEnclaveTasking.py
+@@ -41,6 +41,7 @@ class UpdateCell(ReconstructPatchAndApplyFunctor):
+       // double timeStepSize
+       {{COMPUTE_TIME_STEP_SIZE}}
+ 
++      #if defined(GPUOffloadingOMP)
+       if ({{PREDICATES[0]}}) {
+         if (marker.willBeEnclaveCell() and {{DEVICE_RESIDENT_RK}}) {
+           // The device memory for each cell is maintained across Runge-Kutta substeps to reduce the number of allocations and deallocations.
+@@ -503,18 +504,20 @@ class SeparateSweepsWithEnclaveTasking(SeparateSweeps):
+         self.create_action_sets()
+         self.create_data_structures()
+ 
+-        self.add_solver_constants("static constexpr double RKWeights[] = {};\n\n".format(
+-            render_tensor_1(tensor=ButcherTableau(self._rk_order).final_estimate_weights())
+-        ))
+-        tensor = render_tensor_2(tensor=ButcherTableau(self._rk_order).weight_matrix(), use_multidimensional_arrays=True)
+-        # Get around Jinja2 errors when "{{" and "}}" appear in the output
+-        tensor = tensor.replace("{{", "{ {")
+-        tensor = tensor.replace("}}", "} }")
+-        self.add_solver_constants("static constexpr double RKWeightMatrix[{}][{}] = {};\n\n".format(
+-            self._rk_order,
+-            self._rk_order,
+-            tensor
+-        ))
++        if not getattr(self, "_rk_butcher_constants_added", False):
++          self._rk_butcher_constants_added = True
++          self.add_solver_constants("static constexpr double RKWeights[] = {};\n\n".format(
++              render_tensor_1(tensor=ButcherTableau(self._rk_order).final_estimate_weights())
++          ))
++          tensor = render_tensor_2(tensor=ButcherTableau(self._rk_order).weight_matrix(), use_multidimensional_arrays=True)
++          # Get around Jinja2 errors when "{{" and "}}" appear in the output
++          tensor = tensor.replace("{{", "{ {")
++          tensor = tensor.replace("}}", "} }")
++          self.add_solver_constants("static constexpr double RKWeightMatrix[{}][{}] = {};\n\n".format(
++              self._rk_order,
++              self._rk_order,
++              tensor
++          ))
+ 
+     def create_data_structures(self):
+         """
+diff --git a/python/exahype2/solvers/rkfd/fd4/kernels.py b/python/exahype2/solvers/rkfd/fd4/kernels.py
+index c92c53818..16772d287 100644
+--- a/python/exahype2/solvers/rkfd/fd4/kernels.py
++++ b/python/exahype2/solvers/rkfd/fd4/kernels.py
+@@ -72,16 +72,30 @@ def create_FD4InExaGRyPE_kernel_definitions_3d():
+   FD4InExaGRyPE_sycl_accelerator_call_with_measurement_declaration = FD4InExaGRyPE_sycl_accelerator_tree.print_declaration_with_timer()
+ 
+   template_parameters = [DSL.SyntaxTree.Argument("NC", DSL.SyntaxTree.TInteger()),
++                         DSL.SyntaxTree.Argument("H", DSL.SyntaxTree.TInteger()),
+                          DSL.SyntaxTree.Argument("NumberOfUnknowns", DSL.SyntaxTree.TInteger()),
+-                         DSL.SyntaxTree.Argument("RKOrder", DSL.SyntaxTree.TInteger())]
++                         DSL.SyntaxTree.Argument("NumberOfAuxiliaryVariables", DSL.SyntaxTree.TInteger()),
++                         DSL.SyntaxTree.Argument("RKOrder", DSL.SyntaxTree.TInteger()),
++                         DSL.SyntaxTree.Argument("RKStep", DSL.SyntaxTree.TInteger())]
+   functor_arguments = [DSL.SyntaxTree.Argument("RKWeights", DSL.SyntaxTree.TCustom("const double*"))]
+ 
+-  ComputeLinearCombination_omp_accelerator_tree = DSL.Parser().parse(exahype2.solvers.rkfd.fd4.ComputeLinearCombination, template_parameters, functor_arguments, ["exahype2", "fd", "fd4", "omp"], stateless=True, use_accelerator=True)
++  ComputeLinearCombination_omp_accelerator_tree = DSL.Parser().parse(exahype2.solvers.rkfd.fd4.computeLinearCombination, template_parameters, functor_arguments, ["exahype2", "fd", "fd4", "omp"], stateless=True, use_accelerator=True)
+   ComputeLinearCombination_omp_accelerator_kernel = ComputeLinearCombination_omp_accelerator_tree.print_omp()
+   ComputeLinearCombination_omp_accelerator_call_with_measurement = ComputeLinearCombination_omp_accelerator_tree.print_definition_with_timer()
+   ComputeLinearCombination_omp_accelerator_kernel_declaration = ComputeLinearCombination_omp_accelerator_tree.print_declaration()
+   ComputeLinearCombination_omp_accelerator_call_with_measurement_declaration = ComputeLinearCombination_omp_accelerator_tree.print_declaration_with_timer()
+ 
++  ComputeFinalLinearCombination_template_parameters = [DSL.SyntaxTree.Argument("NC", DSL.SyntaxTree.TInteger()),
++                         DSL.SyntaxTree.Argument("NumberOfUnknowns", DSL.SyntaxTree.TInteger()),
++                         DSL.SyntaxTree.Argument("NumberOfAuxiliaryVariables", DSL.SyntaxTree.TInteger()),
++                         DSL.SyntaxTree.Argument("RKOrder", DSL.SyntaxTree.TInteger())]
++
++  ComputeFinalLinearCombination_omp_stateless_tree = DSL.Parser().parse(exahype2.solvers.rkfd.fd4.computeFinalLinearCombination, ComputeFinalLinearCombination_template_parameters, functor_arguments, ["exahype2", "fd", "fd4", "omp"], stateless=True, use_accelerator=True)
++  ComputeFinalLinearCombination_omp_stateless_kernel = ComputeFinalLinearCombination_omp_stateless_tree.print_omp()
++  ComputeFinalLinearCombination_omp_stateless_call_with_measurement = ComputeFinalLinearCombination_omp_stateless_tree.print_definition_with_timer()
++  ComputeFinalLinearCombination_omp_stateless_kernel_declaration = ComputeFinalLinearCombination_omp_stateless_tree.print_declaration()
++  ComputeFinalLinearCombination_omp_stateless_call_with_measurement_declaration = ComputeFinalLinearCombination_omp_stateless_tree.print_declaration_with_timer()
++
+   if not os.path.exists("kernels"):
+       os.makedirs("kernels")
+   
+@@ -105,13 +119,15 @@ def create_FD4InExaGRyPE_kernel_definitions_3d():
+ {FD4InExaGRyPE_omp_call_with_measurement_declaration}
+ {FD4InExaGRyPE_omp_stateless_kernel_declaration}
+ {FD4InExaGRyPE_omp_stateless_call_with_measurement_declaration}
++{ComputeFinalLinearCombination_omp_stateless_kernel_declaration}
++{ComputeFinalLinearCombination_omp_stateless_call_with_measurement_declaration}
++{ComputeLinearCombination_omp_accelerator_kernel_declaration}
++{ComputeLinearCombination_omp_accelerator_call_with_measurement_declaration}
+ #endif
+ 
+ #if defined(GPUOffloadingOMP)
+ {FD4InExaGRyPE_omp_accelerator_kernel_declaration}
+ {FD4InExaGRyPE_omp_accelerator_call_with_measurement_declaration}
+-{ComputeLinearCombination_omp_accelerator_kernel_declaration}
+-{ComputeLinearCombination_omp_accelerator_call_with_measurement_declaration}
+ #endif
+ 
+ #if defined(GPUOffloadingSYCL)
+@@ -134,13 +150,15 @@ def create_FD4InExaGRyPE_kernel_definitions_3d():
+   file.write(FD4InExaGRyPE_omp_call_with_measurement)
+   file.write(FD4InExaGRyPE_omp_stateless_kernel)
+   file.write(FD4InExaGRyPE_omp_stateless_call_with_measurement)
++  file.write(ComputeFinalLinearCombination_omp_stateless_kernel)
++  file.write(ComputeFinalLinearCombination_omp_stateless_call_with_measurement)
++  file.write(ComputeLinearCombination_omp_accelerator_kernel)
++  file.write(ComputeLinearCombination_omp_accelerator_call_with_measurement)
+   file.write("#endif\n")
+ 
+   file.write("#if defined(GPUOffloadingOMP)\n")
+   file.write(FD4InExaGRyPE_omp_accelerator_kernel)
+   file.write(FD4InExaGRyPE_omp_accelerator_call_with_measurement)
+-  file.write(ComputeLinearCombination_omp_accelerator_kernel)
+-  file.write(ComputeLinearCombination_omp_accelerator_call_with_measurement)
+   file.write("#endif\n")
+ 
+   file.write("#if defined(GPUOffloadingSYCL)\n")
+@@ -201,11 +219,14 @@ def create_DeriCalInExaGRyPE_kernel_definitions_3d():
+   DeriCallInExaGRyPE_sycl_accelerator_call_with_measurement_declaration = DeriCallInExaGRyPE_sycl_accelerator_tree.print_declaration_with_timer()
+ 
+   template_parameters = [DSL.SyntaxTree.Argument("NC", DSL.SyntaxTree.TInteger()),
++                         DSL.SyntaxTree.Argument("H", DSL.SyntaxTree.TInteger()),
+                          DSL.SyntaxTree.Argument("NumberOfUnknowns", DSL.SyntaxTree.TInteger()),
+-                         DSL.SyntaxTree.Argument("RKOrder", DSL.SyntaxTree.TInteger())]
++                         DSL.SyntaxTree.Argument("NumberOfAuxiliaryVariables", DSL.SyntaxTree.TInteger()),
++                         DSL.SyntaxTree.Argument("RKOrder", DSL.SyntaxTree.TInteger()),
++                         DSL.SyntaxTree.Argument("RKStep", DSL.SyntaxTree.TInteger())]
+   functor_arguments = [DSL.SyntaxTree.Argument("RKWeights", DSL.SyntaxTree.TCustom("const double*"))]
+ 
+-  ComputeLinearCombination_omp_accelerator_tree = DSL.Parser().parse(exahype2.solvers.rkfd.fd4.ComputeLinearCombination, template_parameters, functor_arguments, ["exahype2", "fd", "fd4", "omp"], stateless=True, use_accelerator=True)
++  ComputeLinearCombination_omp_accelerator_tree = DSL.Parser().parse(exahype2.solvers.rkfd.fd4.computeLinearCombination, template_parameters, functor_arguments, ["exahype2", "fd", "fd4", "omp"], stateless=True, use_accelerator=True)
+   ComputeLinearCombination_omp_accelerator_kernel = ComputeLinearCombination_omp_accelerator_tree.print_omp()
+   ComputeLinearCombination_omp_accelerator_call_with_measurement = ComputeLinearCombination_omp_accelerator_tree.print_definition_with_timer()
+   ComputeLinearCombination_omp_accelerator_kernel_declaration = ComputeLinearCombination_omp_accelerator_tree.print_declaration()
